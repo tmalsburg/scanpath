@@ -4,7 +4,7 @@
 \alias{match.scanpath}
 \title{Identify scanpath patterns}
 \usage{
-match.scanpath(l, groups, expr, subpattern = 0)
+match.scanpath(l, groups, expr, subpattern = 0, nth = 1)
 }
 \arguments{
 \item{l}{a vector of single letters or single-digit integers each
@@ -21,11 +21,14 @@ interest.}
 \item{subpattern}{the subpattern of interest.  If zero, the
 complete match will be marked.  If n>0, only the n-th subpattern
 will be marked.  See examples.}
+
+\item{nth}{a positive integer selecting which match to mark within
+each scanpath.  The default is to mark the first match.  Scanpaths
+with fewer than \code{nth} matches, an empty match, or an unmatched
+capture at that position are skipped.}
 }
 \value{
-A vector giving the indices of the matching
-  fixations.  Only the first match within each scanpath will be
-  marked.
+A vector giving the indices of the matching fixations.
 }
 \description{
 Identifies sequences of fixations that match a pattern specified
