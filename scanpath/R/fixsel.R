@@ -109,9 +109,11 @@ find.fixation <- function(l, groups, expr, nth=NA, subpattern=0) {
 #' @param subpattern the subpattern of interest.  If zero, the
 #'   complete match will be marked.  If n>0, only the n-th subpattern
 #'   will be marked.  See examples.
-#' @return A vector giving the indices of the matching
-#'   fixations.  Only the first match within each scanpath will be
-#'   marked.
+#' @param nth a positive integer selecting which match to mark within
+#'   each scanpath.  The default is to mark the first match.  Scanpaths
+#'   with fewer than \code{nth} matches, an empty match, or an unmatched
+#'   capture at that position are skipped.
+#' @return A vector giving the indices of the matching fixations.
 #' @export
 #' @examples
 #' data(eyemovements)
@@ -147,35 +149,36 @@ find.fixation <- function(l, groups, expr, nth=NA, subpattern=0) {
 #' idx <- match.scanpath(words, trial, "4([678]+)", subpattern=1)
 #' scanpaths <- eyemovements[idx,]
 #' plot_scanpaths(scanpaths, duration~word|trial)
-match.scanpath <- function(l, groups, expr, subpattern=0) {
+match.scanpath <- function(l, groups, expr, subpattern=0, nth=1) {
 
   l <- as.character(l)
   if (!all(nchar(l)==1)) {
     stop("Some region identifiers have more (or less) digits than one: ",
          paste(unique(l)[nchar(unique(l))!=1], collapse=", "))
   }
+  stopifnot(is.numeric(nth), length(nth)==1, is.finite(nth),
+            nth>0, floor(nth)==nth)
 
-  s <- tapply(l, groups, paste, collapse="")
+  group_lengths <- if (is.list(groups)) lengths(groups) else length(groups)
+  if (!length(group_lengths) || any(group_lengths != length(l))) {
+    stop("groups must provide one group per fixation")
+  }
+  group_rows <- split(seq_along(l), groups, drop=TRUE)
+  scanpaths <- vapply(group_rows, function(i) paste(l[i], collapse=""), character(1))
 
-  hitsg <- pcre(expr, s, subpattern)
-  hits <- sapply(hitsg, function(x) x[[1]])
+  matches <- pcre(expr, scanpaths, subpattern)
+  starts <- vapply(matches, function(x) x[nth], integer(1))
+  match_lengths <- vapply(matches, function(x) attr(x, "match.length")[nth], integer(1))
+  matched <- which(starts > 0 & match_lengths > 0)
 
-  if (all(hits==-1)) {
+  if (!length(matched)) {
     warning("No fixations match the specified pattern.")
     return(integer(0))
   }
 
-  mlen <- sapply(hitsg, function(x) attr(x, "match.length")[[1]])
-  offsets <- c(0, cumsum(nchar(s)))[1:length(hits)]
-
-  offsets <- offsets[hits!=-1]
-  mlen <- mlen[hits!=-1]
-  hits <- hits[hits!=-1]
-
-  hite <- hits + mlen + offsets - 1
-  hits <- hits + offsets
-
-  unlist(lapply(1:length(hits), function(i) hits[i]:hite[i]))
+  unlist(lapply(matched, function(i) {
+    group_rows[[i]][seq.int(from=starts[i], length.out=match_lengths[i])]
+  }), use.names=FALSE)
 
 }
 
