@@ -40,9 +40,10 @@ constant.vars <- function (data, groups)
 
   stopifnot(length(groups)==nrow(data))
 
-  constant.cols <- sapply(data, function(col) {
-    all(tapply(col, groups, function(x) length(unique(x))==1))
-  })
+  group_rows <- split(seq_len(nrow(data)), groups, drop=TRUE)
+  constant.cols <- vapply(data, function(col) {
+    all(vapply(group_rows, function(i) length(unique(col[i]))==1L, logical(1)))
+  }, logical(1))
 
   data[!duplicated(groups),constant.cols]
   

@@ -71,26 +71,30 @@ find.fixation <- function(l, groups, expr, nth=NA, subpattern=0) {
          paste(unique(l)[nchar(unique(l))!=1], collapse=", "))
   }
 
-  stopifnot(is.na(nth)||floor(nth)==nth)
-  stopifnot(is.na(nth)||nth>0)
+  stopifnot(length(nth)==1,
+            (is.na(nth) && !is.nan(nth)) ||
+              (is.numeric(nth) && is.finite(nth) && nth>0 && floor(nth)==nth))
 
-  s <- tapply(l, groups, paste, collapse="")
+  group_lengths <- if (is.list(groups)) lengths(groups) else length(groups)
+  if (!length(group_lengths) || any(group_lengths != length(l))) {
+    stop("groups must provide one group per fixation")
+  }
+  group_rows <- split(seq_along(l), groups, drop=TRUE)
+  scanpaths <- vapply(group_rows, function(i) paste(l[i], collapse=""), character(1))
 
-  hits <- pcre(expr, s, subpattern)
-  offsets <- c(0, cumsum(nchar(s)[-length(s)]))
-  names(offsets) <- unique(groups)
-  # Remove no-match entries:
-  hits <- lapply(hits, function(h) if (h[[1]]!=-1) h)
-  if (!is.na(nth))
-    hits <- lapply(hits, function(h) if (length(h)>=nth) h[[nth]])
-  # Count matches per string:
-  nm <- sapply(hits, length)
-  # Repeat offsets of string with several matches:
-  offsets <- rep(offsets, nm)
-  
-  hits <- unlist(hits)
+  matches <- pcre(expr, scanpaths, subpattern)
+  res <- unlist(Map(function(rows, m) {
+    starts <- as.integer(m)
+    lens <- attr(m, "match.length")
+    if (!is.na(nth)) {
+      starts <- starts[nth]
+      lens <- lens[nth]
+    }
+    valid <- !is.na(starts) & starts > 0L & !is.na(lens) & lens > 0L
+    rows[starts[valid]]
+  }, group_rows, matches), use.names=FALSE)
 
-  hits + offsets
+  if (is.null(res)) integer(0) else res
 
 }
 

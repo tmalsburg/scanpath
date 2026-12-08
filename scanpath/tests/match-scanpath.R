@@ -39,3 +39,45 @@ for (pattern in c("ab", "(?=a)")) {
   )
   stopifnot(warned, identical(missing_match, integer(0)))
 }
+
+# find.fixation regression tests (unsorted/interleaved groups, unused levels, empty/optional captures)
+ff_paths <- c("abxabbb", "abx", "ababb")
+ff_trials <- rep(seq_along(ff_paths), nchar(ff_paths))
+ff_regions <- unlist(strsplit(ff_paths, ""))
+stopifnot(
+  identical(find.fixation(ff_regions, ff_trials, "ab+"), c(1L, 4L, 8L, 11L, 13L)),
+  identical(find.fixation(ff_regions, ff_trials, "ab+", nth = 2), c(4L, 13L)),
+  identical(find.fixation(ff_regions, ff_trials, "a(b+)", subpattern = 1), c(2L, 5L, 9L, 12L, 14L)),
+  identical(find.fixation(ff_regions, ff_trials, "a(b+)", nth = 2, subpattern = 1), c(5L, 14L))
+)
+
+unsorted_trials <- c("t2", "t2", "t2", "t10", "t10")
+unsorted_words <- c(1, 2, 3, 4, 5)
+stopifnot(
+  identical(find.fixation(unsorted_words, unsorted_trials, "3"), 3L),
+  identical(find.fixation(unsorted_words, unsorted_trials, "4"), 4L)
+)
+
+stopifnot(
+  identical(find.fixation(interleaved, trial_ids, "ab"), c(2L, 6L, 1L, 5L)),
+  identical(find.fixation(interleaved, trial_ids, "ab", nth = 2), c(6L, 5L)),
+  identical(find.fixation(interleaved, trial_factor, "ab"), c(1L, 5L, 2L, 6L)),
+  identical(find.fixation(interleaved, trial_factor, "ab", nth = 2), c(5L, 6L)),
+  identical(find.fixation(regions, trials, "a(b)?", subpattern = 1), c(2L, 8L)),
+  identical(find.fixation(regions, trials, "a(b)?", nth = 2, subpattern = 1), 8L),
+  identical(find.fixation(regions, trials, "z"), integer(0)),
+  identical(find.fixation(regions, trials, "(?=a)"), integer(0))
+)
+
+# constant.vars with unused factor levels
+df_cv <- data.frame(
+  trial = factor(c("a", "a", "b", "b"), levels = c("a", "unused", "b")),
+  subj = c("s1", "s1", "s2", "s2"),
+  word = c(1, 2, 1, 2)
+)
+cv <- constant.vars(df_cv, trial)
+stopifnot(
+  identical(names(cv), c("trial", "subj")),
+  identical(as.character(cv$trial), c("a", "b")),
+  identical(cv$subj, c("s1", "s2"))
+)
