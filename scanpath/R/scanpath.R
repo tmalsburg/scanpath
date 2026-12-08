@@ -246,7 +246,7 @@ scasim <- function(data, formula, center_x, center_y, viewing_distance,
 #' s <- constant.vars(eyemovements, trial)$subject
 #' avg.group.dist(d, s)
 avg.group.dist <- function(d, groups) {
-  if (class(d)=="dist")
+  if (inherits(d, "dist"))
     d <- as.matrix(d)
   # This nifty trick was recommended to me by Chuck C. Berry:
   groups <- factor(groups, ordered=TRUE)
