@@ -1,8 +1,8 @@
 Package: scanpath
 Type: Package
 Title: Tools for Analyzing Spatio-Temporal Patterns in Eye Movements
-Version: 1.06
-Date: 2018-01-29
+Version: 1.7
+Date: 2026-12-08
 Author: Titus von der Malsburg
 Maintainer: Titus von der Malsburg <malsburg@posteo.de>
 Description: Provides a similarity measure for scanpaths that is sensitive to
@@ -12,4 +12,5 @@ Description: Provides a similarity measure for scanpaths that is sensitive to
 License: GPL-2
 LazyLoad: yes
 Imports: ggplot2, dplyr
-RoxygenNote: 6.0.1
+Encoding: UTF-8
+RoxygenNote: 7.3.2

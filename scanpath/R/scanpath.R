@@ -2,7 +2,6 @@
 #' in eye movements, a.k.a. scanpaths.
 #'
 #' @name scanpath
-#' @docType package
 #' @title Tools for analyzing scanpaths
 #' @author Titus von der Malsburg \email{malsburg@@posteo.de}
 #' @references
@@ -12,8 +11,12 @@
 #' @keywords eye movements cluster scanpaths package
 #' @seealso \code{\link{scasim}}, \code{\link{avg.group.dist}}, \code{\link{constant.vars}}, \code{\link{which.centroid}}
 #' @useDynLib scanpath, .registration = TRUE
+"_PACKAGE"
 
-NULL
+utils::globalVariables(c(
+  "cost", "duration", "duration.s", "duration.t", "groups",
+  "x", "x.s", "x.t", "xmid", "y", "y.s", "y.t", "ymid"
+))
 
 #' Given a data frame and a grouping variable, this function returns a
 #' new data frame that contains only the variables that are constant

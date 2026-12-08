@@ -1,25 +1,38 @@
-Version 1.06
-============
-Fixation durations are no longer logarithmized when calculating
-scanpath similarity.
+Changes in version 1.7 (2026-12-08):
 
-Version 1.02
-============
-Added function which.mean that can be used to indentify prototypical scanpaths. 
+  * Added `nth` argument to `match.scanpath()` to select the n-th match
+    within each scanpath (PR #5).
 
-Version 1.01
-============
-Fixed two problem in the functions for plotting scanpaths regarding the
-treatment of factors:
+  * Fixed grouping bug in `find.fixation()`, `match.scanpath()`, and
+    `constant.vars()` with unsorted, interleaved, or unused factor
+    levels.
 
- 1.) When using factors for regions of interest (ROIs), the display dropped
- unused ROIs on the x-axis rendering a somewhat misleading picture of the
- scanpaths.
+  * Fixed `avg.group.dist()` on matrices in R >= 4.2 (use `inherits()`
+    instead of `class() == "dist"`).
 
- 2.) When using factors for a grouping variable (e.g. condition), it could
- happen that plot.scanpaths confused the colors when at least one level in the
- factor did not occur in a plot.
+  * Fixed C99 `inline` definition of `fmin3` and registered native C
+    routines.
 
-Version 1.0
-============
-First official release.
+Changes in version 1.06:
+
+  * Fixation durations are no longer logarithmized when calculating
+    scanpath similarity.
+
+Changes in version 1.02:
+
+  * Added function `which.mean` that can be used to identify
+    prototypical scanpaths.
+
+Changes in version 1.01:
+
+  * Fixed two problems in the functions for plotting scanpaths regarding
+    the treatment of factors: (1) when using factors for regions of
+    interest (ROIs), the display dropped unused ROIs on the x-axis
+    rendering a somewhat misleading picture of the scanpaths; (2) when
+    using factors for a grouping variable (e.g. condition), it could
+    happen that `plot.scanpaths` confused the colors when at least one
+    level in the factor did not occur in a plot.
+
+Changes in version 1.0:
+
+  * First official release.

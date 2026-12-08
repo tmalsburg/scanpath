@@ -4,8 +4,16 @@
 \alias{plot_alignment}
 \title{This function plots the alignment of fixations in two scanpaths}
 \usage{
-plot_alignment(s, t, a, formula, offset_x = 0, offset_y = 0, nudge_x = 0,
-  nudge_y = 0)
+plot_alignment(
+  s,
+  t,
+  a,
+  formula,
+  offset_x = 0,
+  offset_y = 0,
+  nudge_x = 0,
+  nudge_y = 0
+)
 }
 \arguments{
 \item{s}{is a data frame containing the first scanpath.  Each line

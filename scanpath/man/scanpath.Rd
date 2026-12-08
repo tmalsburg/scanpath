@@ -2,8 +2,8 @@
 % Please edit documentation in R/scanpath.R
 \docType{package}
 \name{scanpath}
-\alias{scanpath}
 \alias{scanpath-package}
+\alias{scanpath}
 \title{Tools for analyzing scanpaths}
 \description{
 This package provides tools for analyzing spatio-temporal patterns

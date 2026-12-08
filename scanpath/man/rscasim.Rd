@@ -4,8 +4,16 @@
 \alias{rscasim}
 \title{Calculate the similarity of two scanpaths}
 \usage{
-rscasim(s, t, formula, center_x, center_y, viewing_distance, unit_size,
-  modulator = 0.83)
+rscasim(
+  s,
+  t,
+  formula,
+  center_x,
+  center_y,
+  viewing_distance,
+  unit_size,
+  modulator = 0.83
+)
 }
 \arguments{
 \item{s}{is a data frame containing the first scanpath.  Each line

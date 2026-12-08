@@ -4,7 +4,8 @@
 \name{eyemovements}
 \alias{eyemovements}
 \title{Fixational eye movements during reading a sentence}
-\format{In the data frame each row represents one fixation of the
+\format{
+In the data frame each row represents one fixation of the
   eyes.  Fixations are ordered chronologically within trial.  The
   data frame has the following columns:
   \describe{
@@ -13,7 +14,8 @@
   \item{\code{word}}{the word that was targeted by the fixation}
   \item{\code{x}}{the x coordinate of a fixation in pixels}
   \item{\code{y}}{the y coordinate of a fixation in pixels}
-  \item{\code{duration}}{the duration of a fixation in milliseconds}}}
+  \item{\code{duration}}{the duration of a fixation in milliseconds}}
+}
 \usage{
 data(eyemovements)
 }
