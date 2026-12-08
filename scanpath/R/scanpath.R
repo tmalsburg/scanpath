@@ -488,14 +488,18 @@ rscasim <- function(s, t, formula, center_x, center_y, viewing_distance,
     # Loop over fixations in scanpath t:
     for (j in 2:(nrow(t)+1)) {
       # Calculating angle between fixation targets:
-      sa <- s$lon[i-1] / (180/pi)
-      ta <- t$lon[j-1] / (180/pi)
-      sb <- s$lat[i-1] / (180/pi)
-      tb <- t$lat[j-1] / (180/pi)
-      # This formula is not terribly precise but the error is way
-      # smaller than the spatial noise in current eye trackers.
-      angle <- acos(sin(sb) * sin(tb) +
-                    cos(sb) * cos(tb) * cos(sa - ta)) * (180/pi)
+      if (s$lon[i-1] == t$lon[j-1] && s$lat[i-1] == t$lat[j-1]) {
+        angle <- 0
+      } else {
+        sa <- s$lon[i-1] / (180/pi)
+        ta <- t$lon[j-1] / (180/pi)
+        sb <- s$lat[i-1] / (180/pi)
+        tb <- t$lat[j-1] / (180/pi)
+        # This formula is not terribly precise but the error is way
+        # smaller than the spatial noise in current eye trackers.
+        dot <- sin(sb) * sin(tb) + cos(sb) * cos(tb) * cos(sa - ta)
+        angle <- acos(min(1, max(-1, dot))) * (180/pi)
+      }
       # Approximation of cortical magnification:
       mixer <- modulator**angle
       # Cost for substitution:

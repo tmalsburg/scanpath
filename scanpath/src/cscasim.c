@@ -89,15 +89,22 @@ void cscasim(int* ns, double* slon, double* slat, double* sd,
         for (j=0; j < m; j++) {
 
             /* calculating angle between fixation targets: */
-            sa = slon[i] / (180/M_PI);
-            ta = tlon[j] / (180/M_PI);
-            sb = slat[i] / (180/M_PI);
-            tb = tlat[j] / (180/M_PI);
+            if (slon[i] == tlon[j] && slat[i] == tlat[j]) {
+                angle = 0.0;
+            } else {
+                double dot;
+                sa = slon[i] / (180/M_PI);
+                ta = tlon[j] / (180/M_PI);
+                sb = slat[i] / (180/M_PI);
+                tb = tlat[j] / (180/M_PI);
 
-            /* This formula is not terribly precise but the error is way
-             * smaller than the spatial noise in current eye trackers. */
-            angle = acos(sin(sb) * sin(tb) +
-                    cos(sb) * cos(tb) * cos(sa - ta)) * (180/M_PI);
+                /* This formula is not terribly precise but the error is way
+                 * smaller than the spatial noise in current eye trackers. */
+                dot = sin(sb) * sin(tb) + cos(sb) * cos(tb) * cos(sa - ta);
+                if (dot > 1.0) dot = 1.0;
+                else if (dot < -1.0) dot = -1.0;
+                angle = acos(dot) * (180/M_PI);
+            }
 
             /* approximation of cortical magnification: */
             mixer = pow(*modulator, angle);
