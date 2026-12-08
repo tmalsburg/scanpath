@@ -93,16 +93,12 @@ inverse.gnomonic <- function(x, y, center_x, center_y, distance,
   x <- (x - center_x) * unit_size / distance
   y <- (y - center_y) * unit_size / distance
 
-  rho <- sqrt(x**2 + y**2)
-  c <- atan(rho)
-
-  # FIXME: at point 0,0 we get NaNs
   # NOTE: 180/pi converts radians to degrees
   # NOTE: The formulae simplify because we set phi_1 and lambda_0 to 0.  See
-  # the above-mentioned link.
-  sin_c <- sin(c)
-  lat <- asin(y * sin_c / rho) * 180/pi
-  lon <- atan2(x * sin_c, rho * cos(c)) * 180/pi
+  # the above-mentioned link.  With c = atan(rho), sin(c)/rho = 1/sqrt(1 + rho^2)
+  # and cos(c) = 1/sqrt(1 + rho^2), which avoids 0/0 at the center (x == 0, y == 0).
+  lat <- asin(y / sqrt(1 + x**2 + y**2)) * 180/pi
+  lon <- atan2(x, 1) * 180/pi
   data.frame(lat, lon)
 }
 
