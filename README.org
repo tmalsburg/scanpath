@@ -29,6 +29,9 @@
 An R package for analyzing scanpaths in eye movement data.  The package includes a simple toy dataset and example code.  Consult [[https://www.sciencedirect.com/science/article/pii/S0749596X11000179][von der Malsburg & Vasishth (2011)]] for the details of this analysis method.  The manual of the package can be found [[https://github.com/tmalsburg/scanpath/blob/master/Documentation/scanpath-manual.pdf?raw=true][here]] and a PDF-version of this page [[https://github.com/tmalsburg/scanpath/blob/master/README.pdf?raw=true][here]].
 
 * News
+- [2026-12-08] :: Version 1.7: Added ~nth~ parameter to ~match.scanpath~ to select the n-th match within each scanpath (PR #5).  Sped up ~scasim~ by moving the pair-wise loop into C with precomputed unit-sphere coordinates and a two-row rolling DP buffer.  Fixed grouping bugs in ~find.fixation~, ~match.scanpath~, and ~constant.vars~ (unsorted/interleaved trials and unused factor levels), fixed ~avg.group.dist~ on matrices in R >= 4.2, fixed ~NaN~ in ~inverse.gnomonic~ at the projection center, and fixed an ~acos()~ domain error on identical fixation coordinates.
+- [2023-08-04] :: Fixed a bug in ~scasim~ where comparing two identical scanpaths could produce non-zero dissimilarities.
+- [2021-08-11] :: Fixed a bug triggered when character vectors were used as trial identifiers.
 - [2021-07-09] :: Fixed a bug triggered when factors were used as trial identifiers.
 - [2018-02-22] :: Added an interactive [[measure][demo app]] that shows how the scanpath measure works.
 - [2018-02-21] :: Added new functions ~rscasim~ and ~plot_alignment~.  See section ’How the sausage is made’ below for details.  Also note that the order of parameters for ~plot_scanpaths~ has changed for consistency with ggplot2.
