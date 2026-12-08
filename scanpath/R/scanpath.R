@@ -333,6 +333,108 @@ distances <- function(t, fun, t2=NULL) {
   return(m)
 }
 
+pack_scanpaths <- function(data) {
+  if (nrow(data) == 0L) {
+    return(list(
+      starts = integer(0),
+      lens = integer(0),
+      lon = numeric(0),
+      lat = numeric(0),
+      dur = numeric(0),
+      labels = character(0)
+    ))
+  }
+  group_rows <- split(seq_len(nrow(data)), data$trial, drop = TRUE)
+  ord <- unlist(group_rows, use.names = FALSE)
+  lens <- lengths(group_rows, use.names = FALSE)
+  starts <- c(0L, cumsum(lens)[-length(lens)])
+  list(
+    starts = as.integer(starts),
+    lens = as.integer(lens),
+    lon = as.double(data$lon[ord]),
+    lat = as.double(data$lat[ord]),
+    dur = as.double(data$duration[ord]),
+    labels = names(group_rows)
+  )
+}
+
+scasim_fast <- function(data, formula, center_x, center_y, viewing_distance,
+                        unit_size, modulator=0.83, data2=NULL, formula2=formula,
+                        normalize=FALSE)
+{
+  if (isFALSE(normalize)) {
+    norm_code <- 0L
+  } else if (identical(normalize, "durations")) {
+    norm_code <- 1L
+  } else if (identical(normalize, "fixations")) {
+    norm_code <- 2L
+  } else {
+    stop("Unrecognized normalization parameter: ", normalize)
+  }
+
+  data <- prepare.data(data, formula)
+  data <- cbind(data, inverse.gnomonic(data$x, data$y, center_x,
+                                       center_y, viewing_distance, unit_size))
+  p1 <- pack_scanpaths(data)
+  n1 <- length(p1$lens)
+
+  if (is.null(data2)) {
+    if (n1 == 0L) {
+      return(matrix(numeric(0), nrow = 0L, ncol = 0L))
+    }
+    res <- .C(cscasim_all,
+              p1$starts,
+              p1$lens,
+              as.integer(n1),
+              as.integer(length(p1$lon)),
+              p1$lon,
+              p1$lat,
+              p1$dur,
+              as.double(modulator),
+              as.integer(norm_code),
+              result = double(as.numeric(n1) * as.numeric(n1)))$result
+    m <- matrix(res, nrow = n1, ncol = n1)
+    colnames(m) <- rownames(m) <- p1$labels
+    return(m)
+  }
+
+  data2 <- prepare.data(data2, formula2)
+  data2 <- cbind(data2, inverse.gnomonic(data2$x, data2$y, center_x,
+                                         center_y, viewing_distance, unit_size))
+  p2 <- pack_scanpaths(data2)
+  n2 <- length(p2$lens)
+
+  if (n1 == 0L || n2 == 0L) {
+    m <- matrix(numeric(0), nrow = n1, ncol = n2)
+    rownames(m) <- p1$labels
+    colnames(m) <- p2$labels
+    return(m)
+  }
+
+  res <- .C(cscasim_cross,
+            p1$starts,
+            p1$lens,
+            as.integer(n1),
+            as.integer(length(p1$lon)),
+            p1$lon,
+            p1$lat,
+            p1$dur,
+            p2$starts,
+            p2$lens,
+            as.integer(n2),
+            as.integer(length(p2$lon)),
+            p2$lon,
+            p2$lat,
+            p2$dur,
+            as.double(modulator),
+            as.integer(norm_code),
+            result = double(as.numeric(n1) * as.numeric(n2)))$result
+  m <- matrix(res, nrow = n1, ncol = n2)
+  rownames(m) <- p1$labels
+  colnames(m) <- p2$labels
+  m
+}
+
 # Wrapper for the implementation in C:
 # s and t are data frames holding one scanpath each.
 cscasim.wrapper <- function(s, t, modulator=0.83, normalize)
