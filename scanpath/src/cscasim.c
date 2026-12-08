@@ -2,11 +2,13 @@
 #include <stdio.h>
 #define _USE_MATH_DEFINES
 #include <math.h>
+#include <R.h>
+#include <R_ext/Rdynload.h>
 
 /* NOTE: Is inlining equivalent to making this a macro?  Check out
  * always_inline (non-standard GCC feature).  According to the GCC manual it's
  * almost as fast as a macro (whatever that means). */
-inline double fmin3(double a, double b, double c)
+static inline double fmin3(double a, double b, double c)
 {
     double t;
     t = (a <= b || isnan (b)) ? a : b;
@@ -119,6 +121,16 @@ void cscasim(int* ns, double* slon, double* slat, double* sd,
 
 }
 
+static const R_CMethodDef CEntries[] = {
+    {"cscasim", (DL_FUNC) &cscasim, 10},
+    {NULL, NULL, 0}
+};
+
+void R_init_scanpath(DllInfo *dll)
+{
+    R_registerRoutines(dll, CEntries, NULL, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
+}
 
 /* vim:ts=4:sw=4
  * */

@@ -11,7 +11,7 @@
 #' 65(2):109-127.
 #' @keywords eye movements cluster scanpaths package
 #' @seealso \code{\link{scasim}}, \code{\link{avg.group.dist}}, \code{\link{constant.vars}}, \code{\link{which.centroid}}
-#' @useDynLib scanpath cscasim
+#' @useDynLib scanpath, .registration = TRUE
 
 NULL
 
