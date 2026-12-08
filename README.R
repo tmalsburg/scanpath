@@ -2,9 +2,8 @@
 ## To install the latest version of the package, execute the following commands:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Install][Install:1]]
-library("devtools");
-install_github("tmalsburg/scanpath/scanpath", dependencies=TRUE)
+## [[file:README.org::*Install][Install:1]]
+pak::pak("tmalsburg/scanpath/scanpath", dependencies=TRUE)
 ## Install:1 ends here
 
 ## Usage example
@@ -13,7 +12,7 @@ install_github("tmalsburg/scanpath/scanpath", dependencies=TRUE)
 ## Let's have a look at the toy data that is included in the package:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Usage%20example][Usage example:1]]
+## [[file:README.org::*Usage example][Usage example:1]]
 library(tidyverse)
 library(magrittr)
 library(scanpath)
@@ -25,7 +24,7 @@ head(eyemovements)
 ## To get a sense of what is going on in this data set, we create a series of plots.  For this purpose, we use the function ~plot_scanpaths~ from the /scanpath/ package.  In the first plot below, each panel shows the data from one trial.  There are three participants which are coded by color.  The data is from a sentence reading task.  The x-axis shows words and the y-axis time within trial in milliseconds.
 
 
-## [[file:~/usr/src/scanpath/README.org::*Plotting%20scanpaths][Plotting scanpaths:1]]
+## [[file:README.org::*Plotting scanpaths][Plotting scanpaths:1]]
 plot_scanpaths(eyemovements, duration ~ word | trial, subject)
 ## Plotting scanpaths:1 ends here
 
@@ -39,7 +38,7 @@ plot_scanpaths(eyemovements, duration ~ word | trial, subject)
 ## In the next plot, we use the fixations’ x- and y-coordinates.  Each circle is a fixation and the size of the circle represents the duration of the corresponding fixation.
 
 
-## [[file:~/usr/src/scanpath/README.org::*Plotting%20scanpaths][Plotting scanpaths:2]]
+## [[file:README.org::*Plotting scanpaths][Plotting scanpaths:2]]
 plot_scanpaths(eyemovements, duration ~ x + y | trial, subject)
 ## Plotting scanpaths:2 ends here
 
@@ -51,7 +50,7 @@ plot_scanpaths(eyemovements, duration ~ x + y | trial, subject)
 ## The function ~plot_scanpaths~ returns a /ggplot/ object.  This means that we add more elements to the plot before rendering.  For example, we can labels the fixations with their index and change the limits of the axes:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Plotting%20scanpaths][Plotting scanpaths:3]]
+## [[file:README.org::*Plotting scanpaths][Plotting scanpaths:3]]
 plot_scanpaths(eyemovements, duration ~ x + y | trial, subject) +
   geom_text(aes(label=i), vjust=2.5, show.legend=FALSE, size=3) +
   xlim(0, 600) + ylim(284, 484)
@@ -63,7 +62,7 @@ plot_scanpaths(eyemovements, duration ~ x + y | trial, subject) +
 ## The function ~find.fixation~ identifies fixations that match a set of criteria which can be specified using [[https://en.wikipedia.org/wiki/Regular_expression][regular expressions]].  For instance, the following code finds fixations on word 6:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:1]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:1]]
 idx <- find.fixation(eyemovements$word, eyemovements$trial, "6")
 eyemovements[idx,]
 ## Extracting subsets of fixations or sub-scanpaths:1 ends here
@@ -89,7 +88,7 @@ eyemovements[idx,]
 ## Finding these fixations could also have been achieved with a subset operation.  However, if have more complex criteria for the fixations we’re interested in, things can get rather tricky.  For instance, a subset is not enough when we’re only interested in the second fixation on word 6 in each trial.  The following code extracts only those:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:2]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:2]]
 idx <- find.fixation(eyemovements$word, eyemovements$trial, "6", nth=2)
 eyemovements[idx,]
 ## Extracting subsets of fixations or sub-scanpaths:2 ends here
@@ -106,7 +105,7 @@ eyemovements[idx,]
 ## Regular expressions also allow us to specify the context in which the fixations of interest appear.  For instance the code below finds fixations on word 3 but only those that are followed by fixations on word 4:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:3]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:3]]
 idx <- find.fixation(eyemovements$word, eyemovements$trial, "34")
 eyemovements[idx,]
 ## Extracting subsets of fixations or sub-scanpaths:3 ends here
@@ -129,7 +128,7 @@ eyemovements[idx,]
 ## Here, we find fixations on word 3 that are preceded by fixations on word 1:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:4]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:4]]
 idx <- find.fixation(eyemovements$word, eyemovements$trial, "1(3)", subpattern=1)
 eyemovements[idx,]
 ## Extracting subsets of fixations or sub-scanpaths:4 ends here
@@ -152,7 +151,7 @@ eyemovements[idx,]
 ## The following code finds fixations on the last word but only of those that are not directly preceded by fixations on words 4 to 7:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:5]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:5]]
 idx <- find.fixation(eyemovements$word, eyemovements$trial, "[^4-7](8)", subpattern=1)
 eyemovements[idx,]
 ## Extracting subsets of fixations or sub-scanpaths:5 ends here
@@ -169,7 +168,7 @@ eyemovements[idx,]
 ## The function ~match.scanpath~ works similarly but can be used to identify not just individual fixations but sequences of fixations (let’s call them scanpathlets).  For example, the following code finds scanpathslets spanning words 6, 7, and 8 but only those that directly preceded by a fixation on word 4:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Extracting%20subsets%20of%20fixations%20or%20sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:6]]
+## [[file:README.org::*Extracting subsets of fixations or sub-scanpaths][Extracting subsets of fixations or sub-scanpaths:6]]
 idx <- match.scanpath(eyemovements$word, eyemovements$trial, "4([678]+)", subpattern=1)
 scanpathlets <- eyemovements[idx,]
 plot_scanpaths(scanpathlets, duration~word|trial)
@@ -179,7 +178,7 @@ plot_scanpaths(scanpathlets, duration~word|trial)
 ## Next, we calculate the pair-wise similarities of the nine scanpaths in the dataset using the /scasim/ measure.  A simplifying intuition is that the measure quantifies the time that was spent looking at different things (or at the same things but in different order).  For a precise definition see [[https://www.sciencedirect.com/science/article/pii/S0749596X11000179][von der Malsburg & Vasishth (2011)]].
 
 
-## [[file:~/usr/src/scanpath/README.org::*Calculating%20scanpath%20dissimilarities][Calculating scanpath dissimilarities:1]]
+## [[file:README.org::*Calculating scanpath dissimilarities][Calculating scanpath dissimilarities:1]]
 d1 <- scasim(eyemovements, duration ~ x + y | trial, 512, 384, 60, 1/30)
 round(d1)
 ## Calculating scanpath dissimilarities:1 ends here
@@ -204,7 +203,7 @@ round(d1)
 ## The time that was spent looking at different things of course depends on the duration of the two compared trials.  (total duration of the two compared scanpaths constitutes an upper bound).  This means that two long scanpaths may have a larger dissimilarity than two shorter scanpaths even if they look more similar.  Depending on the research question, this may be undesirable.  One way to get rid of the trivial influence of total duration is to normalize the dissimilarity scores.  For example, we can divide them by the total duration of the two compared scanpaths:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Calculating%20scanpath%20dissimilarities][Calculating scanpath dissimilarities:2]]
+## [[file:README.org::*Calculating scanpath dissimilarities][Calculating scanpath dissimilarities:2]]
 d2 <- scasim(eyemovements, duration ~ x + y | trial, 512, 384, 60, 1/30,
              normalize="durations")
 round(d2*100)
@@ -216,7 +215,7 @@ round(d2*100)
 ## The method for calculating these maps is called multi-dimensional scaling and one simple version of the general idea is implemented in the function ~cmdscale~ (see also ~isoMDS~ in the ~MASS~ package).
 
 
-## [[file:~/usr/src/scanpath/README.org::*Maps%20of%20scanpath%20space][Maps of scanpath space:1]]
+## [[file:README.org::*Maps of scanpath space][Maps of scanpath space:1]]
 map <- cmdscale(d2)
 round(map, 2)
 ## Maps of scanpath space:1 ends here
@@ -241,7 +240,7 @@ round(map, 2)
 ## Below is a plot showing the map of scanpaths:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Maps%20of%20scanpath%20space][Maps of scanpath space:2]]
+## [[file:README.org::*Maps of scanpath space][Maps of scanpath space:2]]
 map <- map %*% matrix(c(1, 0, 0, -1), 2)  # flip y-axis
 plot(map, cex=4)
 text(map, labels=rownames(map))
@@ -257,7 +256,7 @@ text(map, labels=rownames(map))
 ## To test how well this map represents the original dissimilarity scores, we can calculate the pair-wise differences on the map and compare them to the pair-wise /scasim/ scores:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Maps%20of%20scanpath%20space][Maps of scanpath space:3]]
+## [[file:README.org::*Maps of scanpath space][Maps of scanpath space:3]]
 d2.dash <- as.matrix(dist(map))
 plot(d2, d2.dash)
 abline(0, 1)
@@ -273,7 +272,7 @@ abline(0, 1)
 ## The benefit of the map representation is that it has much weaker statistical dependencies and that it is much more suitable for all kinds of analyses.  For example, we can choose among a large number of clustering algorithms to test whether there are groups of similar scanpaths in a data set.  Below, we use the simple k-means algorithm to illustrate this:
 
 
-## [[file:~/usr/src/scanpath/README.org::*Maps%20of%20scanpath%20space][Maps of scanpath space:4]]
+## [[file:README.org::*Maps of scanpath space][Maps of scanpath space:4]]
 set.seed(4)
 clusters <- kmeans(map, 3, iter.max=100)
 plot(map, cex=4, col=clusters$cluster, pch=19)
@@ -285,7 +284,7 @@ points(clusters$centers, col="blue", pch=3, cex=4)
 ## For educational purposes, the package also includes a pure-R implementation of the scasim measure in the form of the function ~rscasim~.  This function calculates the similarity of two scanpaths and returns the alignment of fixations obtained with the Needleman-Wunsch algorithm.
 
 
-## [[file:~/usr/src/scanpath/README.org::*How%20the%20sausage%20is%20made][How the sausage is made:1]]
+## [[file:README.org::*How the sausage is made][How the sausage is made:1]]
 s <- subset(eyemovements, trial==1)
 t <- subset(eyemovements, trial==9)
 alignment <- rscasim(s, t, duration ~ x + y | trial,
@@ -293,7 +292,7 @@ alignment <- rscasim(s, t, duration ~ x + y | trial,
 round(alignment)
 ## How the sausage is made:1 ends here
 
-## [[file:~/usr/src/scanpath/README.org::*How%20the%20sausage%20is%20made][How the sausage is made:2]]
+## [[file:README.org::*How the sausage is made][How the sausage is made:2]]
 alignment %>%
   round %>%
   mutate(
@@ -330,6 +329,6 @@ alignment %>%
 ## If both ~s~ and ~t~ contain an index, this means that two fixations were matched.  If either column contains an NA, that means that a fixation in one scanpath had no matching counterpart in the other scanpath.  The alignment can be visualized with the function ~plot_alignment~:
 
 
-## [[file:~/usr/src/scanpath/README.org::*How%20the%20sausage%20is%20made][How the sausage is made:3]]
+## [[file:README.org::*How the sausage is made][How the sausage is made:3]]
 plot_alignment(s, t, alignment, duration ~ x + y | trial, 10, 10)
 ## How the sausage is made:3 ends here

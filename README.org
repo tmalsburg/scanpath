@@ -1,6 +1,7 @@
 #+TITLE: Scanpath – An R Package for Analyzing Scanpaths
 #+AUTHOR: Titus von der Malsburg
 #+EMAIL: malsburg@uni-potsdam.de
+#+OPTIONS: toc:nil
 #+LATEX_CLASS_OPTIONS: [12pt]
 #+LANGUAGE:    en-us
 #+latex_header: \usepackage[USenglish]{babel}
@@ -22,6 +23,14 @@
 #+LaTeX_HEADER: \let\itemize\compactitem
 #+LaTeX_HEADER: \let\description\compactdesc
 #+LaTeX_HEADER: \let\enumerate\compactenum
+#+LaTeX_HEADER: \usepackage{xcolor}
+#+LaTeX_HEADER: \usepackage{xurl}
+#+LaTeX_HEADER: \hypersetup{colorlinks=false, urlbordercolor=blue, linkbordercolor=blue, citebordercolor=blue, pdfborderstyle={/S/U/W 0.8}}
+#+LaTeX_HEADER: \newcommand{\includesvg}[2][]{}
+#+LaTeX_HEADER: \makeatletter
+#+LaTeX_HEADER: \let\orig@hyper@linkurl\hyper@linkurl
+#+LaTeX_HEADER: \renewcommand{\hyper@linkurl}[2]{\orig@hyper@linkurl{\textcolor{blue}{#1}}{#2}}
+#+LaTeX_HEADER: \makeatother
 #+PROPERTY: header-args:R :session *R* :tangle yes :comments both :eval yes
 
 [[http://dx.doi.org/10.5281/zenodo.31800][https://zenodo.org/badge/doi/10.5281/zenodo.31800.svg]]
@@ -33,7 +42,7 @@ An R package for analyzing scanpaths in eye movement data.  The package includes
 - [2023-08-04] :: Fixed a bug in ~scasim~ where comparing two identical scanpaths could produce non-zero dissimilarities.
 - [2021-08-11] :: Fixed a bug triggered when character vectors were used as trial identifiers.
 - [2021-07-09] :: Fixed a bug triggered when factors were used as trial identifiers.
-- [2018-02-22] :: Added an interactive [[measure][demo app]] that shows how the scanpath measure works.
+- [2018-02-22] :: Added an interactive [[https://github.com/tmalsburg/scanpath/tree/master/Resources/DemoApp][demo app]] that shows how the scanpath measure works.
 - [2018-02-21] :: Added new functions ~rscasim~ and ~plot_alignment~.  See section ’How the sausage is made’ below for details.  Also note that the order of parameters for ~plot_scanpaths~ has changed for consistency with ggplot2.
 - [2018-02-20] :: The new default is no normalization of scasim scores.  Improved documentation and examples for ~find.fixation~ and ~match.scanpath~.  Minor improvement in functions for plotting scanpaths.
 - [2018-01-30] :: Version 1.06 doesn’t logarithmize fixation durations when calculating scanpath similarities.  (In previous versions, when ~normalize="durations"~ was used, the normalization was done using non-log-transformed durations, which could in some rare cases break the triangle inequality.)
@@ -71,7 +80,7 @@ head(eyemovements)
 ** Plotting scanpaths
 To get a sense of what is going on in this data set, we create a series of plots.  For this purpose, we use the function ~plot_scanpaths~ from the /scanpath/ package.  In the first plot below, each panel shows the data from one trial.  There are three participants which are coded by color.  The data is from a sentence reading task.  The x-axis shows words and the y-axis time within trial in milliseconds.
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/scanpaths.png :width 600 :height 600 :res 100
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/scanpaths.png :width 600 :height 600 :res 100
 plot_scanpaths(eyemovements, duration ~ word | trial, subject)
 #+END_SRC
 
@@ -82,7 +91,7 @@ We can see that the participants differ in their reading speed.  Also we see tha
 
 In the next plot, we use the fixations’ x- and y-coordinates.  Each circle is a fixation and the size of the circle represents the duration of the corresponding fixation.
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/scanpaths2.png :width 600 :height 600 :res 100
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/scanpaths2.png :width 600 :height 600 :res 100
 plot_scanpaths(eyemovements, duration ~ x + y | trial, subject)
 #+END_SRC
 
@@ -91,7 +100,7 @@ plot_scanpaths(eyemovements, duration ~ x + y | trial, subject)
 
 The function ~plot_scanpaths~ returns a /ggplot/ object.  This means that we add more elements to the plot before rendering.  For example, we can labels the fixations with their index and change the limits of the axes:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/scanpaths3.png :width 600 :height 600 :res 100
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/scanpaths3.png :width 600 :height 600 :res 100
 plot_scanpaths(eyemovements, duration ~ x + y | trial, subject) +
   geom_text(aes(label=i), vjust=2.5, show.legend=FALSE, size=3) +
   xlim(0, 600) + ylim(284, 484)
@@ -196,7 +205,7 @@ eyemovements[idx,]
 
 The function ~match.scanpath~ works similarly but can be used to identify not just individual fixations but sequences of fixations (let’s call them scanpathlets).  For example, the following code finds scanpathslets spanning words 6, 7, and 8 but only those that directly preceded by a fixation on word 4:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/scanpathslets.png :width 600 :height 200 :res 100
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/scanpathslets.png :width 600 :height 200 :res 100
 idx <- match.scanpath(eyemovements$word, eyemovements$trial, "4([678]+)", subpattern=1)
 scanpathlets <- eyemovements[idx,]
 plot_scanpaths(scanpathlets, duration~word|trial)
@@ -280,7 +289,7 @@ The table above contains two numbers for each scanpath in the data set.  These n
 
 Below is a plot showing the map of scanpaths:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/map_of_scanpath_space.png
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/map_of_scanpath_space.png
 map <- map %*% matrix(c(1, 0, 0, -1), 2)  # flip y-axis
 plot(map, cex=4)
 text(map, labels=rownames(map))
@@ -293,7 +302,7 @@ Interestingly, the scanpaths are arranged in the same way as in the plot of the 
 
 To test how well this map represents the original dissimilarity scores, we can calculate the pair-wise differences on the map and compare them to the pair-wise /scasim/ scores:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/fit_of_map.png
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/fit_of_map.png
 d2.dash <- as.matrix(dist(map))
 plot(d2, d2.dash)
 abline(0, 1)
@@ -306,7 +315,7 @@ This plot suggests that the map preserves the variance in dissimilarity scores r
 
 The benefit of the map representation is that it has much weaker statistical dependencies and that it is much more suitable for all kinds of analyses.  For example, we can choose among a large number of clustering algorithms to test whether there are groups of similar scanpaths in a data set.  Below, we use the simple k-means algorithm to illustrate this:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/clusters.png
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/clusters.png
 set.seed(4)
 clusters <- kmeans(map, 3, iter.max=100)
 plot(map, cex=4, col=clusters$cluster, pch=19)
@@ -324,7 +333,7 @@ Apart from cluster analyses there are many other ways to analyze scanpath varian
 ** How the sausage is made
 For educational purposes, the package also includes a pure-R implementation of the scasim measure in the form of the function ~rscasim~.  This function calculates the similarity of two scanpaths and returns the alignment of fixations obtained with the Needleman-Wunsch algorithm.
 
-#+BEGIN_SRC R :exports code
+#+BEGIN_SRC R :exports code :results silent
 s <- subset(eyemovements, trial==1)
 t <- subset(eyemovements, trial==9)
 alignment <- rscasim(s, t, duration ~ x + y | trial,
@@ -366,7 +375,7 @@ Each row in the table above describes one edit operation.  The columns ~s~ and ~
 
 If both ~s~ and ~t~ contain an index, this means that two fixations were matched.  If either column contains an NA, that means that a fixation in one scanpath had no matching counterpart in the other scanpath.  The alignment can be visualized with the function ~plot_alignment~:
 
-#+BEGIN_SRC R :results graphics :exports both :file Plots/alignment.png
+#+BEGIN_SRC R :results graphics file :exports both :file Plots/alignment.png
 plot_alignment(s, t, alignment, duration ~ x + y | trial, 10, 10)
 #+END_SRC
 
@@ -376,12 +385,12 @@ plot_alignment(s, t, alignment, duration ~ x + y | trial, 10, 10)
 * References
 
 - von der Malsburg, T., & Vasishth, S. (2011). What is the scanpath signature of syntactic reanalysis? Journal of Memory and Language, 65(2), 109–127. http://dx.doi.org/10.1016/j.jml.2011.02.004
-- von der Malsburg, T., Kliegl, R., & Vasishth, S. (2015). Determinants of scanpath regularity in reading. Cognitive Science, 39(7), 1675–1703. http://dx.doi.org/10.1111/cogs.12208
 - von der Malsburg, T., & Vasishth, S. (2013). Scanpaths reveal syntactic underspecification and reanalysis strategies. Language and Cognitive Processes, 28(10), 1545–1578. http://dx.doi.org/10.1080/01690965.2012.728232
+- von der Malsburg, T., Kliegl, R., & Vasishth, S. (2015). Determinants of scanpath regularity in reading. Cognitive Science, 39(7), 1675–1703. http://dx.doi.org/10.1111/cogs.12208
 - von der Malsburg, T., Vasishth, S., & Kliegl, R. (2012). Scanpaths in reading are informative about sentence processing. In P. B. Michael Carl, & K. K. Choudhary, Proceedings of the First Workshop on Eye-tracking and Natural Language Processing (pp. 37–53). Mumbai, India: The COLING 2012 organizing committee. https://tmalsburg.github.io/MalsburgEtAl2012Coling.pdf
 - Parshina, O., Sekerina, I., Lopukhina, A., & von der Malsburg, Titus (2022). Monolingual and bilingual reading strategies in Russian: An exploratory scanpath analysis. Reading Research Quarterly, 57(2). http://dx.doi.org/10.1002/rrq.414
-
-
+- Mézière, D. C., Yu, L., McArthur, G., Reichle, E. D., & von der Malsburg, Titus (2023). Scanpath regularity as an index of reading comprehension. Scientific Studies of Reading, 28(1), 79–100. http://dx.doi.org/10.1080/10888438.2023.2232063
+- Lahoud, H., Shechter, A., von der Malsburg, Titus, & Share, A. (2026). Serial or parallel? Sub-lexical scanpath analysis of eye movement sequences in single word reading. Psychological Science, 37(11), 808–823. http://dx.doi.org/10.1177/09567976261488750
 
 # Local Variables:
 # org-latex-inputenc-alist: (("utf8" . "utf8x"))
