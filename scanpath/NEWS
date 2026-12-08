@@ -10,6 +10,13 @@ Changes in version 1.7 (2026-12-08):
   * Fixed `avg.group.dist()` on matrices in R >= 4.2 (use `inherits()`
     instead of `class() == "dist"`).
 
+  * Sped up `scasim()` by moving the pair-wise loop to C with
+    precomputed unit-sphere coordinates and a two-row rolling DP
+    buffer.
+
+  * Fixed `acos()` domain error on identical/antipodal fixations and
+    `NaN` in `inverse.gnomonic()` at the projection center.
+
   * Fixed C99 `inline` definition of `fmin3` and registered native C
     routines.
 
