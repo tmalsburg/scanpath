@@ -1,5 +1,7 @@
 Changes in version 1.7 (2026-12-08):
 
+  * Fixed error in `which.centroid()` when `d` is a `dist` object.
+
   * Added `nth` argument to `match.scanpath()` to select the n-th match
     within each scanpath (PR #5).
 

@@ -548,6 +548,8 @@ rscasim <- function(s, t, formula, center_x, center_y, viewing_distance,
 #' which.centroid(d)
 #' which.centroid(d, c("1", "2", "3"))
 which.centroid <- function(d, select=NULL) {
+  if (inherits(d, "dist"))
+    d <- as.matrix(d)
   if (!is.null(select)) {
     t <- rownames(d) %in% select
     d <- d[t,t]
