@@ -61,7 +61,7 @@ plot_scanpaths <- function(data, formula, groups=NULL) {
 
 plot_scanpaths.1d <- function(d, terms) {
 
-  l <- lapply(split(d, d$trial), function(t) {
+  l <- lapply(split(d, d$trial, drop=TRUE), function(t) {
     duration <- cumsum(t$duration)
     duration <- rep(duration, each=2)
     duration <- c(0, duration[-length(duration)])

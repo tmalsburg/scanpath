@@ -81,3 +81,10 @@ stopifnot(
   identical(as.character(cv$trial), c("a", "b")),
   identical(cv$subj, c("s1", "s2"))
 )
+
+# plot_scanpaths() with unused trial factor levels (1d plot)
+p <- plot_scanpaths(
+  data.frame(trial = factor(c("a", "a"), levels = c("a", "unused")),
+             word = c(1, 2), duration = c(100, 200)),
+  duration ~ word | trial)
+stopifnot(identical(as.character(unique(p$data$trial)), "a"))

@@ -3,6 +3,9 @@ Changes in version 1.7 (2026-12-08):
   * Added `nth` argument to `match.scanpath()` to select the n-th match
     within each scanpath (PR #5).
 
+  * Fixed error in `plot_scanpaths()` for one-dimensional plots when
+    the trial factor has unused levels, e.g. after `subset()`.
+
   * Fixed grouping bug in `find.fixation()`, `match.scanpath()`, and
     `constant.vars()` with unsorted, interleaved, or unused factor
     levels.
