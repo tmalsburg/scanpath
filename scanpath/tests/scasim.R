@@ -175,3 +175,12 @@ err_caught <- tryCatch({
   FALSE
 }, error = function(e) TRUE)
 stopifnot(err_caught)
+
+# 9. which.centroid accepts a dist object
+d <- as.dist(scasim(eyemovements, duration ~ x + y | trial, 512, 384, 60, 1/30))
+m <- as.matrix(d)
+stopifnot(
+  identical(which.centroid(d), which.centroid(m)),
+  identical(which.centroid(d, c("1", "2", "3")),
+            which.centroid(m, c("1", "2", "3")))
+)
